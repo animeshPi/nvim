@@ -59,7 +59,7 @@ return {
       -- dots for leading (indentation) spaces only
       vim.opt.list = true
       vim.opt.listchars = {
-        lead = "·",
+        space = "·",
         tab = "│ ",
         trail = " ",
       }
@@ -132,7 +132,12 @@ return {
     },
     dependencies = {
       "MunifTanjim/nui.nvim",
-      "rcarriga/nvim-notify",
+      {
+        "rcarriga/nvim-notify",
+        opts = {
+          background_colour = "#1e222a",
+        },
+      },
     },
   },
 
