@@ -1,23 +1,54 @@
 require("nvchad.configs.lspconfig").defaults()
 
+-- Configure servers before enabling them.
+vim.lsp.config("gopls", {
+  settings = {
+    gopls = {
+      staticcheck = true,
+
+      analyses = {
+        unusedparams = true,
+        unusedwrite = true,
+        shadow = true,
+      },
+
+      completeUnimported = true,
+      usePlaceholders = true,
+    },
+  },
+})
+
+vim.lsp.config("basedpyright", {
+  settings = {
+    basedpyright = {
+      analysis = {
+        typeCheckingMode = "standard",
+        autoSearchPaths = true,
+        diagnosticMode = "openFilesOnly",
+        useLibraryCodeForTypes = true,
+      },
+    },
+  },
+})
+
 local servers = {
   "html",
   "cssls",
-  "tsserver",
+  "ts_ls",
   "rust_analyzer",
-  "pyright",
+  "basedpyright",
   "gopls",
   "clangd",
   "lua_ls",
+  "bashls",
 }
+
 vim.lsp.enable(servers)
 
-vim.lsp.util.open_floating_preview = (function(orig)
-  return function(contents, syntax, opts, ...)
-    opts = opts or {}
-    opts.focusable = false
-    opts.border = "rounded"
-    return orig(contents, syntax, opts, ...)
-  end
-end)(vim.lsp.util.open_floating_preview)
--- read :h vim.lsp.config for changing options of lsp servers 
+-- Rounded, non-focusable diagnostic floats.
+vim.diagnostic.config {
+  float = {
+    border = "rounded",
+    focusable = false,
+  },
+}

@@ -1,7 +1,7 @@
 return {
   {
     "stevearc/conform.nvim",
-    -- event = 'BufWritePre', -- uncomment for format on save
+    event = "BufWritePre",
     opts = require "configs.conform",
   },
 
@@ -27,20 +27,7 @@ return {
     opts = function(_, opts)
       opts.filters = opts.filters or {}
       opts.filters.git_ignored = false
-
-      opts.git = opts.git or {}
-      opts.git.ignore = false
     end,
-  },
-
-  {
-    "lervag/vimtex",
-    lazy = false,     -- we don't want to lazy load VimTeX
-    -- tag = "v2.15", -- uncomment to pin to a specific release
-    init = function()
-      -- VimTeX configuration goes here, e.g.
-      vim.g.vimtex_view_method = "zathura"
-    end
   },
 
   {
@@ -65,7 +52,9 @@ return {
     },
     config = function(_, opts)
       -- keep NvChad's base46 highlight cache if present
-      pcall(dofile, vim.g.base46_cache .. "blankline")
+      if vim.g.base46_cache then
+        pcall(dofile, vim.g.base46_cache .. "blankline")
+      end
 
       -- dots for leading (indentation) spaces only
       vim.opt.list = true
@@ -112,23 +101,15 @@ return {
 
   {
     "tpope/vim-fugitive",
-    lazy = false,  -- load immediately
-    config = function()
-      local map = vim.api.nvim_set_keymap
-      local opts = { noremap = true, silent = true }
-
-      -- Git status
-      map("n", "<leader>gs", ":Git<CR>", opts)
-      -- Stage current file
-      map("n", "<leader>gc", ":Gwrite<CR>", opts)
-      -- Show blame
-      map("n", "<leader>gb", ":Gblame<CR>", opts)
-      -- Git log for current file
-      map("n", "<leader>gl", ":Glog<CR>", opts)
-      -- Pull and push
-      map("n", "<leader>gp", ":Git pull<CR>", opts)
-      map("n", "<leader>gP", ":Git push<CR>", opts)
-    end
+    cmd = { "Git", "G", "Gdiffsplit", "Gread", "Gwrite", "Gblame", "Glog" },
+    keys = {
+      { "<leader>gs", "<cmd>Git<cr>", desc = "Git status" },
+      { "<leader>gc", "<cmd>Gwrite<cr>", desc = "Git stage file" },
+      { "<leader>gb", "<cmd>Gblame<cr>", desc = "Git blame" },
+      { "<leader>gl", "<cmd>Glog<cr>", desc = "Git log" },
+      { "<leader>gp", "<cmd>Git pull<cr>", desc = "Git pull" },
+      { "<leader>gP", "<cmd>Git push<cr>", desc = "Git push" },
+    },
   },
 
   {
@@ -154,26 +135,104 @@ return {
       "rcarriga/nvim-notify",
     },
   },
-  -- test new blink
+
   { import = "nvchad.blink.lazyspec" },
 
   {
-  	"nvim-treesitter/nvim-treesitter",
-  	opts = {
-  		ensure_installed = {
-  			"vim",
+    "leoluz/nvim-dap-go",
+    ft = "go",
+    dependencies = {
+      "mfussenegger/nvim-dap",
+    },
+    config = function()
+      require("dap-go").setup()
+    end,
+  },
+
+  {
+    "nvim-treesitter/nvim-treesitter",
+    branch = "main",
+    lazy = false,
+    build = ":TSUpdate",
+    dependencies = {
+      "neovim-treesitter/treesitter-parser-registry",
+    },
+    config = function()
+      require("nvim-treesitter").setup()
+
+      local parsers = {
+        "vim",
         "lua",
         "vimdoc",
+        "query",
+
+        -- Go
+        "go",
+        "gomod",
+        "gosum",
+        "gowork",
+        "gotmpl",
+
+        -- Rust and C/C++
+        "rust",
+        "c",
+        "cpp",
+
+        -- Python
+        "python",
+
+        -- Web
         "html",
         "css",
-        "go",
-        "rust",
-        "cpp",
-        "c",
-        "python",
         "javascript",
         "typescript",
-  		},
-  	},
+        "tsx",
+        "json",
+
+        -- General
+        "bash",
+        "yaml",
+        "toml",
+        "markdown",
+        "markdown_inline",
+        "regex",
+        "diff",
+        "dockerfile",
+        "gitcommit",
+      }
+
+      require("nvim-treesitter").install(parsers)
+
+      vim.api.nvim_create_autocmd("FileType", {
+        callback = function(args)
+          local bufnr = args.buf
+          local filetype = vim.bo[bufnr].filetype
+
+          -- Resolve and load the Tree-sitter parser
+          local language = vim.treesitter.language.get_lang(filetype)
+
+          if not language then
+            return
+          end
+
+          local ok = pcall(vim.treesitter.start, bufnr)
+
+          if not ok then
+            return
+          end
+
+          -- Configure folding for the window displaying this buffer
+          local winid = vim.fn.bufwinid(bufnr)
+
+          if winid == -1 then
+            return
+          end
+
+          vim.wo[winid].foldmethod = "expr"
+          vim.wo[winid].foldexpr = "v:lua.vim.treesitter.foldexpr()"
+          vim.wo[winid].foldlevel = 99
+        end,
+      })
+    end,
   },
 }

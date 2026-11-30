@@ -1,17 +1,50 @@
--- This file needs to have same structure as nvconfig.lua 
+-- This file needs to have same structure as nvconfig.lua
 -- https://github.com/NvChad/ui/blob/v3.0/lua/nvconfig.lua
--- Please read that file to know all available options :( 
+-- Please read that file to know all available options :(
 
 ---@type ChadrcConfig
 local M = {}
 
 M.base46 = {
-	theme = "flexoki",
+  theme = "mountain",
 
-	-- hl_override = {
-	-- 	Comment = { italic = true },
-	-- 	["@comment"] = { italic = true },
-	-- },
+  -- hl_override = {
+  -- 	Comment = { italic = true },
+  -- 	["@comment"] = { italic = true },
+  -- },
+}
+
+M.mason = {
+  pkgs = {
+    -- Go
+    "gopls",
+    "goimports",
+    "gofumpt",
+    "delve",
+
+    -- Lua
+    "lua-language-server",
+    "stylua",
+
+    -- Python
+    "pyright",
+    "ruff",
+
+    -- Rust
+    "rust-analyzer",
+
+    -- C / C++
+    "clangd",
+    "clang-format",
+
+    -- JavaScript / TypeScript
+    "typescript-language-server",
+    "prettier",
+
+    -- Shell
+    "bash-language-server",
+    "shfmt",
+  },
 }
 
 M.ui = {
